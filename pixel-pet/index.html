@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel habit pet</title>
+<meta name="claude:search" content="A Tamagotchi-style virtual pet that lives on a little handheld console screen and gets happier as you tick off daily habits. Tap habit buttons to feed it, build streaks, earn XP and watch it evolve from a tiny blob into a bigger creature. Retro pixel-art LCD look in a coral plastic shell.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcf3d,#1b1424);--ink:light-dark(#2a1a10,#f6ecdf);--shell:#ff4f6d;--shell2:#d93653;--lcd:#c9d9a0;--lcd2:#b3c688;--px:#1f2a17;--soft:light-dark(#fff3c4,#2a2034)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding:20px 16px 32px}
+h1{font:400 clamp(18px,4.5vw,24px)/1.3 "Press Start 2P",monospace;margin:4px 0 16px;text-align:center}
+.shell{width:min(100%,380px);background:radial-gradient(120% 90% at 30% 15%,#ff7a90,var(--shell) 45%,var(--shell2));border-radius:48% 48% 44% 44%/40% 40% 52% 52%;padding:56px 34px 30px;box-shadow:inset -8px -12px 0 rgba(0,0,0,.14),inset 6px 8px 0 rgba(255,255,255,.25),0 14px 0 rgba(0,0,0,.18);position:relative}
+.shell::before{content:"";position:absolute;top:-14px;left:50%;width:34px;height:26px;margin-left:-17px;border:7px solid var(--shell2);border-bottom:0;border-radius:20px 20px 0 0}
+.bezel{background:#5a2a36;border-radius:18px;padding:12px;box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
+.lcd{background:var(--lcd);border-radius:8px;aspect-ratio:1/1;position:relative;overflow:hidden;box-shadow:inset 0 0 0 3px var(--lcd2)}
+.lcd svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
+.top{position:absolute;left:8px;right:8px;top:6px;display:flex;justify-content:space-between;font:400 9px/1.4 "Press Start 2P",monospace;color:var(--px)}
+.bottom{position:absolute;left:8px;right:8px;bottom:7px;font:400 9px/1.4 "Press Start 2P",monospace;color:var(--px);text-align:center}
+#pet{transform-origin:50% 100%}
+.bounce #pet{animation:b .7s steps(2) infinite}
+.wob #pet{animation:b 1.6s steps(2) infinite}
+@keyframes b{50%{transform:translateY(-4%)}}
+.brand{font:400 10px/1 "Press Start 2P",monospace;color:#ffe0e6;text-align:center;margin:12px 0 4px;letter-spacing:1px}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.btns button{aspect-ratio:1/1;border-radius:50%;border:0;background:#ffe8a3;color:#2a1a10;font:800 13px/1.1 Nunito,sans-serif;box-shadow:0 5px 0 #c99a2e,inset 0 -3px 0 rgba(0,0,0,.08);cursor:pointer;padding:4px;min-height:44px;overflow-wrap:anywhere}
+.btns button[aria-pressed=true]{background:#fff;box-shadow:0 2px 0 #c99a2e;transform:translateY(3px)}
+.btns button[aria-pressed=true]::after{content:" ✓"}
+button:focus-visible,input:focus-visible{outline:3px solid #2a1a10;outline-offset:3px}
+.stats{width:min(100%,380px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.stat{background:var(--soft);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font:400 18px/1.4 "Press Start 2P",monospace}
+.stat span{font-size:13px}
+.week{width:min(100%,380px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.day{text-align:center;font-size:13px}
+.day i{display:block;height:44px;border-radius:8px;background:var(--soft);position:relative;overflow:hidden}
+.day i em{position:absolute;left:0;right:0;bottom:0;background:var(--shell)}
+.tip{width:min(100%,380px);margin-top:16px;font-size:15px;text-align:center}
+details{width:min(100%,380px);margin-top:16px;background:var(--soft);border-radius:14px;padding:12px 14px}
+summary{cursor:pointer;font-weight:800;min-height:28px}
+label{display:block;font-size:14px;margin-top:10px}
+input{width:100%;font:16px Nunito,sans-serif;padding:10px;border-radius:10px;border:2px solid #2a1a1040;background:light-dark(#fff,#160f1e);color:var(--ink)}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.row button{min-height:44px;padding:0 16px;border-radius:22px;border:0;font:800 15px Nunito,sans-serif;background:var(--shell);color:#fff;cursor:pointer}
+.row button.ghost{background:transparent;color:var(--ink);border:2px solid currentColor}
+#msg{font-size:13px;margin-top:8px;min-height:1em}
+@media (prefers-reduced-motion:reduce){.bounce #pet,.wob #pet{animation:none}}
+</style>
+</head>
+<body>
+<h1 id="title">Mochi</h1>
+<div class="shell">
+  <div class="bezel"><div class="lcd" id="lcd">
+    <div class="top"><span id="lv">LV 1</span><span id="mood">...</span></div>
+    <svg id="scr" viewBox="0 0 32 32" aria-label="Your pixel pet"></svg>
+    <div class="bottom" id="say">Loading...</div>
+  </div></div>
+  <div class="brand">HABIT PAL</div>
+  <div class="btns" id="btns"></div>
+</div>
+<div class="stats">
+  <div class="stat"><b id="sStreak">0</b><span>day streak</span></div>
+  <div class="stat"><b id="sXp">0</b><span>XP</span></div>
+  <div class="stat"><b id="sNext">0</b><span>XP to evolve</span></div>
+</div>
+<div class="week" id="week"></div>
+<p class="tip" id="tip">Tap a button when you finish a habit. Do all three to make your pet dance.</p>
+<details>
+  <summary>Edit pet and habits</summary>
+  <label for="iName">Pet name</label><input id="iName" maxlength="14">
+  <label for="iH0">Habit 1</label><input id="iH0" maxlength="16">
+  <label for="iH1">Habit 2</label><input id="iH1" maxlength="16">
+  <label for="iH2">Habit 3</label><input id="iH2" maxlength="16">
+  <div class="row"><button id="save">Save</button><button class="ghost" id="reset">Start over</button></div>
+  <div id="msg"></div>
+</details>
+<script>
+{
+const DEF={name:"Mochi",habits:["Water","Move","Read"],log:{}};
+let S=JSON.parse(JSON.stringify(DEF)),db=null,docRef=null,ready=false,saving=false,pending=false,confirmReset=false;
+const $=id=>document.getElementById(id);
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dayOff=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const today=()=>key(new Date());
+const done=k=>(S.log[k]||[]);
+const xp=()=>Object.values(S.log).reduce((a,v)=>a+v.length*10,0);
+const levels=[0,60,150,300,500,800,1200];
+const level=()=>{const x=xp();let l=1;levels.forEach((t,i)=>{if(x>=t)l=i+1});return l};
+const streak=()=>{let n=0,i=done(today()).length===3?0:1;while(done(key(dayOff(i))).length===3){n++;i++}return n};
+const missedYesterday=()=>done(key(dayOff(1))).length===0&&Object.keys(S.log).length>0;
+
+function sprite(lv,mood,sad){
+  const r=lv<=2?[6.5,5.8]:lv<=4?[8,7.2]:[9.5,8.5],cx=15.5,by=26,cy=by-r[1];
+  const px=[],put=(x,y,c)=>px.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`);
+  const inB=(x,y)=>((x+.5-cx)/r[0])**2+((y+.5-cy)/r[1])**2<=1;
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){if(!inB(x,y))continue;const edge=!inB(x-1,y)||!inB(x+1,y)||!inB(x,y-1)||!inB(x,y+1);put(x,y,edge?"var(--px)":(x<cx-1&&y<cy-1?"#e9f2cf":"#9fb378"))}
+  if(lv>=3){const ey=Math.round(cy-r[1]);[[-3,0],[2,0]].forEach(([dx])=>{const ex=Math.round(cx+dx);put(ex,ey-1,"var(--px)");put(ex+1,ey-2,"var(--px)");put(ex,ey-2,"var(--px)")})}
+  if(lv>=5){const ty=Math.round(cy-r[1])-4;[-2,0,2].forEach(d=>put(Math.round(cx)+d-1,ty,"var(--px)"));for(let d=-2;d<=1;d++)put(Math.round(cx)+d,ty+1,"var(--px)")}
+  const ex1=Math.round(cx-r[0]/2.4),ex2=Math.round(cx+r[0]/2.4)-1,ey=Math.round(cy-1),k="var(--px)";
+  if(mood===0){[ex1,ex2].forEach(x=>{put(x-1,ey,k);put(x,ey,k)})}
+  else if(mood===4){[ex1,ex2].forEach(x=>{put(x,ey,k);put(x-1,ey-1,k);put(x+1,ey-1,k)})}
+  else{[ex1,ex2].forEach(x=>{put(x,ey,k);put(x,ey-1,k)})}
+  const my=ey+2,mx=Math.round(cx)-1;
+  if(mood===0)put(mx,my,k);
+  else if(mood===1){put(mx-1,my,k);put(mx,my,k);put(mx+1,my,k)}
+  else{put(mx-2,my,k);put(mx+2,my,k);put(mx-1,my+1,k);put(mx,my+1,k);put(mx+1,my+1,k)}
+  if(mood>=2){put(ex1-2,ey+1,"#e2878f");put(ex2+2,ey+1,"#e2878f")}
+  let fx="";
+  const t=(x,y,s)=>`<text x="${x}" y="${y}" font-size="${s}" font-family="'Press Start 2P',monospace" fill="var(--px)">`;
+  if(mood===0)fx+=t(cx+r[0]-1,cy-r[1]-1,3)+"z</text>"+t(cx+r[0]+2,cy-r[1]-4,4)+"Z</text>";
+  if(mood===4)[[5,9],[26,8],[4,20],[27,19],[15,5]].forEach(([x,y])=>{put(x,y,k);put(x-1,y,k);put(x+1,y,k);put(x,y-1,k);put(x,y+1,k)});
+  if(sad){for(let x=10;x<22;x++){put(x,6,k)}for(let x=11;x<21;x++)put(x,5,k);for(let x=13;x<19;x++)put(x,4,k);[11,14,17,20].forEach(x=>{put(x,8,k);put(x-1,10,k)})}
+  const sh=`<rect x="${Math.round(cx-r[0]+1)}" y="${by+1}" width="${Math.round(r[0]*2-2)}" height="1" fill="#9fb378"/>`;
+  return sh+`<g id="pet">${px.join("")}</g>`+fx;
+}
+
+const LINES=[["zzz... feed me","sleepy"],["ok... more pls","meh"],["yay! keep going","happy"],["almost there!","joyful"],["DANCE PARTY!","ecstatic"]];
+function render(){
+  const n=done(today()).length,lv=level();
+  let mood=n===0?0:n===1?1:n===2?3:4;
+  const sad=n===0&&missedYesterday();
+  $("scr").innerHTML=sprite(lv,mood,sad);
+  $("lcd").className="lcd "+(mood===4?"bounce":mood>=2?"wob":"");
+  $("lv").textContent="LV "+lv;
+  $("mood").textContent=sad?"sad":LINES[mood][1].split(" ").pop();
+  $("say").textContent=sad?"missed you :(":LINES[mood][0];
+  $("title").textContent=S.name;
+  $("btns").innerHTML=S.habits.map((h,i)=>`<button id="h${i}" aria-pressed="${done(today()).includes(i)}"></button>`).join("");
+  S.habits.forEach((h,i)=>{$("h"+i).textContent=h});
+  const x=xp(),nt=levels.find(t=>t>x);
+  $("sStreak").textContent=streak();$("sXp").textContent=x;$("sNext").textContent=nt===undefined?"MAX":nt-x;
+  const dn=["Su","Mo","Tu","We","Th","Fr","Sa"];
+  $("week").innerHTML=[6,5,4,3,2,1,0].map(i=>{const d=dayOff(i),c=done(key(d)).length;return `<div class="day"><i title="${c} of 3"><em style="height:${c/3*100}%"></em></i>${i===0?"Today":dn[d.getDay()]}</div>`}).join("");
+  $("tip").textContent=lv>=5?"Fully grown. Keep the streak alive!":`Evolves at ${levels[lv]} XP. Each habit is worth 10 XP.`;
+}
+$("btns").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const i=+b.id.slice(1),k=today(),a=[...done(k)];
+  const j=a.indexOf(i);j<0?a.push(i):a.splice(j,1);
+  S.log[k]=a;if(!a.length)delete S.log[k];
+  render();persist();$("h"+i).focus();
+});
+function fillForm(){$("iName").value=S.name;S.habits.forEach((h,i)=>$("iH"+i).value=h)}
+$("save").addEventListener("click",()=>{
+  S.name=$("iName").value.trim()||"Mochi";
+  S.habits=[0,1,2].map(i=>$("iH"+i).value.trim()||DEF.habits[i]);
+  render();persist();$("msg").textContent="Saved.";
+});
+$("reset").addEventListener("click",()=>{
+  if(!confirmReset){confirmReset=true;$("reset").textContent="Tap again to erase";$("msg").textContent="This wipes all your progress.";return}
+  confirmReset=false;$("reset").textContent="Start over";
+  S=JSON.parse(JSON.stringify(DEF));fillForm();render();persist();$("msg").textContent="Fresh egg hatched.";
+});
+
+function local(save){try{if(save)localStorage.setItem("habitpet",JSON.stringify(S));else{const v=localStorage.getItem("habitpet");if(v)return JSON.parse(v)}}catch(e){}}
+async function persist(){
+  local(true);
+  if(!ready||!docRef)return;
+  if(saving){pending=true;return}
+  saving=true;
+  try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){$("msg").textContent="Couldn't sync. Saved on this device."}
+  saving=false;if(pending){pending=false;persist()}
+}
+function load(v){if(v&&Array.isArray(v.habits)&&v.log){S={name:v.name||"Mochi",habits:v.habits.slice(0,3),log:{...v.log}}}}
+
+function start(hot){
+  if(hot&&hot.log)load(hot);else load(local());
+  fillForm();render();
+  window.claude?.hot?.snapshot?.(()=>S);
+  (async()=>{
+    try{
+      db=await window.claude?.use?.("db");
+      const user=db&&await window.claude.use("user");
+      if(!db||!user){ready=true;return}
+      const id=await user.id();
+      docRef=db.doc("data/users/"+id+"/pet");
+      const timer=setTimeout(()=>{$("msg").textContent="Sync is slow. Your taps are kept on this device."},10000);
+      const snap=await docRef.get();clearTimeout(timer);
+      if(snap.exists){const local0=JSON.stringify(S.log);load(snap.data());
+        const L=local();if(L&&L.log){for(const[k,a]of Object.entries(L.log)){S.log[k]=[...new Set([...(S.log[k]||[]),...a])]}}
+        fillForm();render();ready=true;if(JSON.stringify(S.log)!==JSON.stringify(snap.data().log))persist();}
+      else if(!snap.metadata?.fromCache){ready=true;persist()}
+      else ready=true;
+    }catch(e){ready=true}
+  })();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
