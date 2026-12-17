@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My 2027 goals</title>
+<meta name="claude:search" content="A personal goals widget for the year 2027 with two trackers. A movie counter fills a 100-frame film grid as you log each film watched and shows whether you are on pace. A reselling spending lock shows a big padlock that stays closed until every item in your inventory is sold, with a progress bar and sold buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3d3e;--bg2:#0b2e2f;--card:#fff4e0;--ink:#1c1410;--light:#fff4e0;--acc:#ff4f6d;--acc2:#d93653;--muted:#6b5a4a;--gold:#ffcf3d}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#155455,var(--bg) 60%,var(--bg2));color:var(--light);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding:24px max(16px,4vw) 40px}
+header{max-width:980px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font:400 clamp(32px,8vw,52px)/1.05 "Archivo Black",sans-serif;margin:0}
+#clock{font-weight:800;font-size:16px;opacity:.9}
+#yearbar{max-width:980px;margin:0 auto 22px;height:10px;border-radius:5px;background:#ffffff22;overflow:hidden}
+#yearbar i{display:block;height:100%;background:var(--gold);width:0}
+main{max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:22px;box-shadow:0 10px 0 #00000033}
+h2{font:400 22px/1.15 "Archivo Black",sans-serif;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+.big{font:400 clamp(44px,12vw,64px)/1 "Archivo Black",sans-serif;display:flex;align-items:baseline;gap:6px}
+.big small{font-size:22px;color:var(--muted)}
+#film{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:14px 0;padding:10px 8px;background:var(--ink);border-radius:10px;position:relative}
+#film::before,#film::after{content:"";position:absolute;left:6px;right:6px;height:4px;background:repeating-linear-gradient(90deg,#fff4e0 0 6px,transparent 6px 14px);opacity:.5}
+#film::before{top:3px}#film::after{bottom:3px}
+#film b{aspect-ratio:4/3;border-radius:2px;background:#3a2e26}
+#film b.on{background:var(--acc)}
+#film b.new{background:var(--gold)}
+.pace{font-weight:800;padding:8px 12px;border-radius:12px;background:#1c14100d;margin:0 0 14px}
+.pace.ok{background:#ffcf3d55}.pace.bad{background:#ff4f6d33}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 160px;font:16px Nunito,sans-serif;padding:11px 12px;border-radius:14px;border:2px solid #1c141033;background:#fff;color:var(--ink);min-height:44px}
+input[type=number]{flex:0 1 90px}
+button{min-height:44px;padding:0 18px;border-radius:22px;border:0;font:800 15px Nunito,sans-serif;background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--acc2)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--acc2)}
+button.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid #1c141055}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+ul{list-style:none;padding:0;margin:14px 0 0;max-height:220px;overflow:auto}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1c141018}
+li span{overflow-wrap:anywhere}
+li em{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}
+li button{min-height:36px;padding:0 10px;background:transparent;color:var(--muted);box-shadow:none;font-size:13px}
+.lockrow{display:flex;gap:18px;align-items:center;margin:6px 0 14px}
+#lock{width:clamp(110px,30vw,150px);flex:none}
+#lock .sh{transition:transform .5s}
+.open #lock .sh{transform:translate(0,-18px) rotate(-28deg);transform-origin:84px 70px}
+#lockTxt{font:400 24px/1.15 "Archivo Black",sans-serif}
+#lockSub{color:var(--muted);font-size:15px;margin-top:4px}
+.bar{height:22px;border-radius:11px;background:#1c141018;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:11px;width:0;transition:width .4s}
+.open .bar i{background:#2fa36b}
+.rule{font-size:14px;color:var(--muted);margin:12px 0 0}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:800;min-height:32px;color:var(--muted)}
+#msg{text-align:center;max-width:980px;margin:16px auto 0;min-height:1.5em;font-size:14px;opacity:.85}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){#lock .sh,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>My 2027</h1><div id="clock"></div></header>
+<div id="yearbar" aria-hidden="true"><i id="yb"></i></div>
+<main>
+  <section class="card" id="mCard">
+    <h2>Watch 100 movies</h2>
+    <p class="sub">One frame lights up for every film you finish.</p>
+    <div class="big"><span id="mCount">0</span><small>/ 100</small></div>
+    <div id="film" aria-hidden="true"></div>
+    <p class="pace" id="pace"></p>
+    <form id="mForm"><input id="mTitle" placeholder="Movie title (optional)" maxlength="80" autocomplete="off"><button type="submit">Watched it</button></form>
+    <ul id="mList"></ul>
+  </section>
+
+  <section class="card" id="iCard">
+    <h2>Sell out before I spend</h2>
+    <p class="sub">No buying new stock until 100% of my inventory is sold.</p>
+    <div id="setup">
+      <p style="margin:0 0 10px;font-weight:800">How many items are in your inventory right now?</p>
+      <form id="sForm"><input id="sTotal" type="number" min="1" inputmode="numeric" placeholder="e.g. 40" required><button type="submit">Lock my spending</button></form>
+    </div>
+    <div id="track" class="hide">
+      <div class="lockrow">
+        <svg id="lock" viewBox="0 0 120 140" aria-hidden="true">
+          <path class="sh" d="M32 70V44a28 28 0 0 1 56 0v26" fill="none" stroke="#8a7a6a" stroke-width="12" stroke-linecap="round"/>
+          <rect x="14" y="64" width="92" height="70" rx="14" fill="var(--acc)"/>
+          <rect x="14" y="64" width="92" height="16" rx="8" fill="#ffffff33"/>
+          <rect x="14" y="118" width="92" height="16" rx="8" fill="#00000022"/>
+          <circle cx="60" cy="96" r="9" fill="var(--ink)"/><rect x="56" y="98" width="8" height="18" rx="3" fill="var(--ink)"/>
+        </svg>
+        <div><div id="lockTxt">Spending locked</div><div id="lockSub"></div></div>
+      </div>
+      <div class="bar"><i id="iBar"></i></div>
+      <form id="iForm" style="margin-top:14px"><input id="iN" type="number" min="1" value="1" inputmode="numeric" aria-label="Items sold"><button type="submit">Sold</button><button type="button" class="ghost" id="iUndo">Undo</button></form>
+      <p class="rule" id="rule"></p>
+      <details><summary>Fix my item count</summary>
+        <form id="eForm" style="margin-top:8px"><input id="eTotal" type="number" min="1" inputmode="numeric" aria-label="Total items"><button type="submit">Update total</button></form>
+      </details>
+    </div>
+  </section>
+</main>
+<p id="msg"></p>
+<script>
+{
+const $=id=>document.getElementById(id);
+const Y=2027,GOAL=100;
+let S={movies:[],inv:{total:0,sold:0,hist:[],round:1}},docRef=null,ready=false,saving=false,pending=false,lastNew=-1;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c).toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+
+function yearInfo(){
+  const now=new Date(),s=new Date(Y,0,1),e=new Date(Y+1,0,1),day=864e5;
+  if(now<s)return{pre:Math.ceil((s-now)/day),frac:0,left:365};
+  if(now>=e)return{post:true,frac:1,left:0};
+  const doy=Math.floor((now-s)/day)+1;return{doy,frac:doy/365,left:365-doy+1};
+}
+function renderTop(){
+  const y=yearInfo();
+  $("clock").textContent=y.pre?`${y.pre} day${y.pre>1?"s":""} until 2027`:y.post?"2027 is done":`Day ${y.doy} of 365 · ${y.left} left`;
+  $("yb").style.width=(y.frac*100)+"%";
+}
+function renderMovies(){
+  const n=S.movies.length;
+  $("mCount").textContent=n;
+  $("film").innerHTML=Array.from({length:GOAL},(_,i)=>`<b class="${i<n?(i===lastNew?"on new":"on"):""}"></b>`).join("");
+  const y=yearInfo(),p=$("pace");let t,c="";
+  if(n>=GOAL){t=`Goal crushed: ${n} movies!`;c="ok"}
+  else if(y.pre){t=`Pace: about 2 a week (1.9) once 2027 starts.${n?" Early picks count too.":""}`}
+  else if(y.post){t=`Finished the year at ${n}.`}
+  else{const should=Math.floor(GOAL*y.frac),diff=n-should,need=((GOAL-n)/Math.max(y.left/7,1)).toFixed(1);
+    t=diff>=0?`On track, ${diff} ahead. About ${need} a week keeps you there.`:`${-diff} behind pace. Watch about ${need} a week to catch up.`;c=diff>=0?"ok":"bad"}
+  p.textContent=t;p.className="pace "+c;
+  $("mList").innerHTML=S.movies.map((m,i)=>({m,i})).reverse().slice(0,30).map(({m,i})=>`<li><span>#${i+1} ${esc(m.t||"Untitled movie")}</span><em>${esc(fmt(m.d))}</em><button data-i="${i}" aria-label="Remove">Remove</button></li>`).join("");
+}
+function renderInv(){
+  const v=S.inv,has=v.total>0;
+  $("setup").classList.toggle("hide",has);$("track").classList.toggle("hide",!has);
+  if(!has)return;
+  const pct=Math.min(100,Math.round(v.sold/v.total*100)),done=v.sold>=v.total;
+  $("iCard").classList.toggle("open",done);
+  $("iBar").style.width=pct+"%";
+  $("lockTxt").textContent=done?"Unlocked!":"Spending locked";
+  $("lockSub").textContent=done?`All ${v.total} items sold. You've earned a restock.`:`${v.sold} of ${v.total} sold · ${pct}% · ${v.total-v.sold} to go`;
+  $("rule").textContent=done?"When you buy new stock, start a new round with the new item count.":"Rule: no buying new stock until the bar is full.";
+  $("iForm").querySelector("button[type=submit]").textContent=done?"Start new round":"Sold";
+  $("iN").classList.toggle("hide",done);
+  $("eTotal").value=v.total;
+}
+function render(){renderTop();renderMovies();renderInv()}
+
+$("mForm").addEventListener("submit",e=>{e.preventDefault();
+  S.movies.push({t:$("mTitle").value.trim(),d:dkey(new Date())});lastNew=S.movies.length-1;$("mTitle").value="";render();save();});
+$("mList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;S.movies.splice(+b.dataset.i,1);lastNew=-1;render();save();});
+$("sForm").addEventListener("submit",e=>{e.preventDefault();const n=parseInt($("sTotal").value,10);if(!(n>0))return;S.inv={total:n,sold:0,hist:[],round:(S.inv.round||1)};render();save();});
+$("iForm").addEventListener("submit",e=>{e.preventDefault();const v=S.inv;
+  if(v.sold>=v.total){S.inv={total:0,sold:0,hist:[],round:(v.round||1)+1};$("sTotal").value="";render();save();$("sTotal").focus();return}
+  const n=Math.max(1,parseInt($("iN").value,10)||1),add=Math.min(n,v.total-v.sold);v.sold+=add;v.hist.push(add);if(v.hist.length>50)v.hist.shift();$("iN").value=1;render();save();});
+$("iUndo").addEventListener("click",()=>{const v=S.inv;const n=v.hist.pop();if(n){v.sold=Math.max(0,v.sold-n);render();save();$("msg").textContent=`Undid ${n} sold.`}});
+$("eForm").addEventListener("submit",e=>{e.preventDefault();const n=parseInt($("eTotal").value,10);if(!(n>0))return;S.inv.total=n;S.inv.sold=Math.min(S.inv.sold,n);render();save();$("msg").textContent="Item count updated.";});
+
+function local(w){try{if(w)localStorage.setItem("goals2027",JSON.stringify(S));else{const v=localStorage.getItem("goals2027");return v&&JSON.parse(v)}}catch(e){}}
+function load(v){if(v&&Array.isArray(v.movies)&&v.inv)S={movies:v.movies.slice(),inv:{total:+v.inv.total||0,sold:+v.inv.sold||0,hist:(v.inv.hist||[]).slice(),round:v.inv.round||1}}}
+async function save(){
+  local(true);if(!ready||!docRef)return;
+  if(saving){pending=true;return}saving=true;
+  try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){$("msg").textContent="Couldn't sync right now. Saved on this device."}
+  saving=false;if(pending){pending=false;save()}
+}
+function start(hot){
+  if(hot&&hot.movies)load(hot);else load(local());
+  render();window.claude?.hot?.snapshot?.(()=>S);
+  setInterval(renderTop,60000);
+  (async()=>{try{
+    const db=await window.claude?.use?.("db"),user=db&&await window.claude.use("user");
+    if(!db||!user){ready=true;return}
+    docRef=db.doc("data/users/"+(await user.id())+"/goals2027");
+    const tm=setTimeout(()=>{$("msg").textContent="Sync is slow. Changes are kept on this device for now."},10000);
+    const snap=await docRef.get();clearTimeout(tm);$("msg").textContent="";
+    if(snap.exists){const mine=JSON.stringify(S);load(snap.data());render();ready=true;}
+    else{ready=true;if(!snap.metadata?.fromCache&&(S.movies.length||S.inv.total))save()}
+  }catch(e){ready=true}})();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
